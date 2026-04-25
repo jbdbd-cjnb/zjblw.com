@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>中加爆料网 - 匿名分享真实见闻</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        body {
+            background: #f5f7fb;
+            padding: 24px 20px;
+            color: #1e293b;
+        }
+
+        /* 主容器 */
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* 头部区域 */
+        .header {
+            text-align: center;
+            margin-bottom: 32px;
+            position: relative;
+        }
+        .header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #c0392b, #e67e22);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.3px;
+            display: inline-block;
+            padding: 0 12px;
+        }
+        .header h1::before {
+            content: "📢";
+            font-size: 2rem;
+            background: none;
+            -webkit-background-clip: unset;
+            color: #e67e22;
+            margin-right: 8px;
+        }
+        .sub {
+            color: #5b6e8c;
+            margin-top: 8px;
+            font-size: 0.9rem;
+            border-top: 1px solid #e2e8f0;
+            display: inline-block;
+            padding-top: 8px;
+        }
+
+        /* 双栏布局: 左侧表单 + 右侧动态 (移动端自适应) */
+        .grid-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 28px;
+        }
+        .form-panel {
+            flex: 1.2;
+            min-width: 280px;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+            padding: 24px 22px;
+            height: fit-content;
+            backdrop-filter: blur(0px);
+            transition: all 0.2s;
+            border: 1px solid rgba(203, 213, 225, 0.4);
+        }
+        .feed-panel {
+            flex: 2;
+            min-width: 300px;
+        }
+
+        /* 表单样式 */
+        .form-title {
+            font-size: 1.5rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            border-left: 4px solid #e67e22;
+            padding-left: 16px;
+        }
+        .input-group {
+            margin-bottom: 24px;
+        }
+        .input-group label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 500;
+            margin-bottom: 10px;
+            color: #2c3e66;
+        }
+        textarea {
+            width: 100%;
+            padding: 14px 16px;
+            border-radius: 20px;
+            border: 1.5px solid #e2e8f0;
+            font-size: 0.95rem;
+            resize: vertical;
+            transition: 0.2s;
+            background: #fefefe;
+            font-family: inherit;
+        }
+        textarea:focus {
+            outline: none;
+            border-color: #e67e22;
+            box-shadow: 0 0 0 3px rgba(230,126,34,0.2);
+        }
+        .file-label {
+            background: #f1f5f9;
+            border-radius: 40px;
+            padding: 10px 18px;
+            display: inline-block;
+            cursor: pointer;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: 0.2s;
+            border: 1px solid #cbd5e1;
+        }
+        .file-label:hover {
+            background: #e6edf5;
+            border-color: #e67e22;
+        }
+        #imageInput {
+            display: none;
+        }
+        .preview-area {
+            margin-top: 15px;
+            background: #f8fafc;
+            border-radius: 20px;
+            padding: 12px;
+            text-align: center;
+            min-height: 120px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            border: 1px dashed #cbd5e1;
+        }
+        .image-preview {
+            max-width: 100%;
+            max-height: 180px;
+            border-radius: 16px;
+            object-fit: contain;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.05);
+        }
+        .compress-loading {
+            font-size: 0.8rem;
+            color: #e67e22;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .btn-submit {
+            background: linear-gradient(95deg, #e67e22, #c0392b);
+            border: none;
+            width: 100%;
+            padding: 14px;
+            border-radius: 44px;
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            box-shadow: 0 5px 12px rgba(192,57,43,0.25);
+        }
+        .btn-submit:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+        .btn-submit:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(192,57,43,0.3);
+        }
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 12px;
+        }
+        .feed-header {
+            font-size: 1.35rem;
+            font-weight: 600;
+            background: white;
+            padding: 12px 20px;
+            border-radius: 60px;
+            display: inline-block;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+        .clear-all {
+            background: rgba(100,116,139,0.1);
+            border: 1px solid #cbd5e1;
+            padding: 8px 18px;
+            border-radius: 40px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+        .clear-all:hover {
+            background: #fee2e2;
+            border-color: #e67e22;
+            color: #c0392b;
+        }
+        .stats-badge {
+            font-size: 0.75rem;
+            background: #eef2ff;
+            padding: 4px 12px;
+            border-radius: 30px;
+            color: #2c3e66;
+        }
+        /* 爆料卡片列表 */
+        .posts-list {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+        .card {
+            background: white;
+            border-radius: 28px;
+            padding: 20px;
+            transition: all 0.2s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.03);
+            border: 1px solid #edf2f7;
+        }
+        .card:hover {
+            box-shadow: 0 12px 24px -12px rgba(0,0,0,0.12);
+            transform: translateY(-2px);
+        }
+        .card-image {
+            margin-bottom: 14px;
+            background: #f1f5f9;
+            border-radius: 24px;
+            display: flex;
+            justify-content: center;
+            overflow: hidden;
+            max-height: 260px;
+        }
+        .card-image img {
+            max-width: 100%;
+            max-height: 240px;
+            object-fit: contain;
+            border-radius: 20px;
+            transition: 0.2s;
+        }
+        .card-text {
+            font-size: 1rem;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            word-break: break-word;
+            margin: 12px 0;
+            background: #fafcff;
+            padding: 8px 12px;
+            border-radius: 20px;
+            color: #1e293b;
+        }
+        .card-meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #5b6e8c;
+            margin-top: 10px;
+            border-top: 1px solid #eef2ff;
+            padding-top: 12px;
+        }
+        .timestamp {
+            font-family: monospace;
+            background: #f1f5f9;
+            padding: 4px 10px;
+            border-radius: 30px;
+        }
+        .delete-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px 10px;
+            border-radius: 40px;
+            transition: 0.2s;
+        }
+        .delete-btn:hover {
+            background: #fee2e2;
+            color: #e53e3e;
+        }
+        .empty-message {
+            text-align: center;
+            padding: 48px 20px;
+            background: white;
+            border-radius: 40px;
+            color: #94a3b8;
+            font-size: 0.95rem;
+        }
+        footer {
+            margin-top: 48px;
+            text-align: center;
+            font-size: 0.7rem;
+            color: #94a3b8;
+            border-top: 1px solid #e2e8f0;
+            padding-top: 24px;
+        }
+        @media (max-width: 700px) {
+            body {
+                padding: 16px;
+            }
+            .form-panel {
+                padding: 18px;
+            }
+            .card {
+                padding: 16px;
+            }
+        }
+        .warning-tip {
+            font-size: 0.7rem;
+            color: #e67e22;
+            margin-top: 12px;
+            text-align: center;
+        }
+        button {
+            background: none;
+            border: none;
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+    <div class="header">
+        <h1>中加爆料网</h1>
+        <div class="sub">🔍 听见真相 · 看见真实 | 匿名图文爆料，随时分享身边事</div>
+    </div>
+
+    <div class="grid-layout">
+        <!-- 左侧发布区 -->
+        <div class="form-panel">
+            <div class="form-title">
+                <span>📝 发布新爆料</span>
+            </div>
+            <div class="input-group">
+                <label>📄 爆料内容 <span style="font-weight:normal; color:#e67e22;">(选填)</span></label>
+                <textarea rows="4" id="storyText" placeholder="写下令你震惊、感动或愤怒的见闻... 文字与图片至少提供一项"></textarea>
+            </div>
+            <div class="input-group">
+                <label>🖼️ 上传图片 <span style="font-weight:normal; color:#e67e22;">(选填·自动压缩)</span></label>
+                <input type="file" id="imageInput" accept="image/jpeg, image/png, image/webp, image/jpg">
+                <label for="imageInput" class="file-label">📎 选择图片</label>
+                <div class="preview-area" id="previewContainer">
+                    <span style="color:#94a3b8;">暂无图片预览</span>
+                </div>
+                <div class="warning-tip">⚡ 图片将自动压缩为web友好尺寸 (最大宽800px, 质量0.7)</div>
+            </div>
+            <button class="btn-submit" id="submitBtn">✈️ 立即爆料 · 全网可见</button>
+        </div>
+
+        <!-- 右侧爆料广场 -->
+        <div class="feed-panel">
+            <div class="action-bar">
+                <div class="feed-header">
+                    🔥 最新爆料 <span id="postCountBadge" class="stats-badge">0</span>
+                </div>
+                <button id="clearAllBtn" class="clear-all">🗑️ 清空全部爆料</button>
+            </div>
+            <div id="postsContainer" class="posts-list">
+                <!-- 动态卡片会渲染在此 -->
+                <div class="empty-message">✨ 暂无爆料，成为第一个“中加目击者”吧！</div>
+            </div>
+        </div>
+    </div>
+    <footer>⚠️ 免责声明：本网站为匿名信息展示平台，所有内容均由用户上传，不代表官方立场。请理性爆料，弘扬正能量。</footer>
+</div>
+
+<script>
+    // ---------- 存储KEY ----------
+    const STORAGE_KEY = "ZhongJiaBaoLiao_Data";
+
+    // ---------- 全局变量 ----------
+    let posts = [];            // 存储爆料对象数组
+    let currentCompressedImage = null;   // 当前选中的压缩后图片base64 (null表示没图)
+    let isCompressing = false;           // 是否正在压缩
+    let currentFile = null;              // 当前文件对象，辅助管理
+
+    // DOM 元素
+    const storyTextarea = document.getElementById('storyText');
+    const imageInput = document.getElementById('imageInput');
+    const previewContainer = document.getElementById('previewContainer');
+    const submitBtn = document.getElementById('submitBtn');
+    const clearAllBtn = document.getElementById('clearAllBtn');
+    const postsContainer = document.getElementById('postsContainer');
+    const postCountBadge = document.getElementById('postCountBadge');
+
+    // ---------- 辅助函数 ----------
+    // 格式化时间 (本地时间字符串)
+    function formatTimestamp(isoString) {
+        if (!isoString) return "未知时间";
+        try {
+            const date = new Date(isoString);
+            const year = date.getFullYear();
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const day = String(date.getDate()).padStart(2, '0');
+            const hours = String(date.getHours()).padStart(2, '0');
+            const minutes = String(date.getMinutes()).padStart(2, '0');
+            const seconds = String(date.getSeconds()).padStart(2, '0');
+            return `${year}-${month}-${day} ${hours}:${minutes}:${seconds}`;
+        } catch(e) {
+            return "时间解析错误";
+        }
+    }
+
+    // 压缩图片 (前端canvas压缩, 最大宽度800，质量0.7 jpeg)
+    function compressImageToBase64(file) {
+        return new Promise((resolve, reject) => {
+            if (!file || !file.type.startsWith('image/')) {
+                reject(new Error("无效的图片文件"));
+                return;
+            }
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    let width = img.width;
+                    let height = img.height;
+                    const maxWidth = 800;
+                    const maxHeight = 800;
+                    // 等比例缩放
+                    if (width > maxWidth) {
+                        height = (height * maxWidth) / width;
+                        width = maxWidth;
+                    }
+                    if (height > maxHeight) {
+                        width = (width * maxHeight) / height;
+                        height = maxHeight;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = width;
+                    canvas.height = height;
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, width, height);
+                    // 转换为 JPEG 格式，质量0.7，减少存储体积
+                    const base64 = canvas.toDataURL('image/jpeg', 0.7);
+                    resolve(base64);
+                };
+                img.onerror = () => reject(new Error("图片加载失败，无法压缩"));
+                img.src = e.target.result;
+            };
+            reader.onerror = () => reject(new Error("读取图片失败"));
+            reader.readAsDataURL(file);
+        });
+    }
+
+    // 更新图片预览区 (显示压缩后的图 or 占位)
+    function updatePreview(base64Image) {
+        previewContainer.innerHTML = '';
+        if (base64Image && typeof base64Image === 'string' && base64Image.startsWith('data:image')) {
+            const imgElement = document.createElement('img');
+            imgElement.src = base64Image;
+            imgElement.classList.add('image-preview');
+            imgElement.alt = "预览图(压缩后)";
+            previewContainer.appendChild(imgElement);
+        } else {
+            previewContainer.innerHTML = '<span style="color:#94a3b8;">暂无图片预览</span>';
+        }
+    }
+
+    // 处理图片选择 & 自动压缩存储
+    async function handleImageSelect(file) {
+        if (!file) {
+            // 清空图片相关
+            currentCompressedImage = null;
+            currentFile = null;
+            updatePreview(null);
+            return;
+        }
+        // 二次校验是否为图片
+        if (!file.type.startsWith('image/')) {
+            alert("请选择有效的图片文件 (jpg, png, webp等)");
+            imageInput.value = '';
+            currentCompressedImage = null;
+            currentFile = null;
+            updatePreview(null);
+            return;
+        }
+        // 显示压缩等待提示
+        previewContainer.innerHTML = '<div class="compress-loading">⏳ 压缩处理中，请稍后...</div>';
+        isCompressing = true;
+        submitBtn.disabled = true;  // 压缩期间禁止提交
+        try {
+            const compressedBase64 = await compressImageToBase64(file);
+            currentCompressedImage = compressedBase64;
+            currentFile = file;
+            updatePreview(compressedBase64);
+        } catch (err) {
+            console.error(err);
+            alert("图片压缩失败: " + err.message + "，请重试或换一张图片");
+            currentCompressedImage = null;
+            currentFile = null;
+            updatePreview(null);
+            imageInput.value = '';
+        } finally {
+            isCompressing = false;
+            submitBtn.disabled = false;  // 恢复提交按钮
+        }
+    }
+
+    // 监听文件选择变化
+    imageInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+            handleImageSelect(file);
+        } else {
+            // 用户取消了选择
+            currentCompressedImage = null;
+            currentFile = null;
+            updatePreview(null);
+        }
+    });
+
+    // 渲染列表 (最新在上)
+    function renderPosts() {
+        if (!postsContainer) return;
+        if (!posts || posts.length === 0) {
+            postsContainer.innerHTML = '<div class="empty-message">📭 暂无爆料，赶紧上传第一条图文消息！成为中加声音。</div>';
+            postCountBadge.innerText = '0';
+            return;
+        }
+        // 按时间倒序 (新的在前)
+        const sortedPosts = [...posts].sort((a, b) => new Date(b.timestamp) - new Date(a.timestamp));
+        postCountBadge.innerText = posts.length;
+        
+        let html = '';
+        for (let post of sortedPosts) {
+            const formattedTime = formatTimestamp(post.timestamp);
+            const hasImage = post.image && typeof post.image === 'string' && post.image.startsWith('data:image');
+            const safeText = escapeHtml(post.text) || '（无文字内容）';
+            // 卡片生成
+            html += `
+                <div class="card" data-id="${post.id}">
+                    ${hasImage ? `<div class="card-image"><img src="${post.image}" alt="爆料图片" loading="lazy"></div>` : ''}
+                    <div class="card-text">${safeText.replace(/\n/g, '<br>')}</div>
+                    <div class="card-meta">
+                        <span class="timestamp">⏱️ ${formattedTime}</span>
+                        <button class="delete-btn" data-id="${post.id}">🗑️ 删除爆料</button>
+                    </div>
+                </div>
+            `;
+        }
+        postsContainer.innerHTML = html;
+
+        // 绑定删除按钮事件 (事件委托)
+        document.querySelectorAll('.delete-btn').forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                const id = Number(btn.getAttribute('data-id'));
+                deletePostById(id);
+            });
+        });
+    }
+
+    // 简单的防XSS (文本转义)
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    // 保存到 localStorage
+    function saveToLocal() {
+        try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(posts));
+            return true;
+        } catch (e) {
+            if (e.name === 'QuotaExceededError') {
+                alert("⚠️ 存储空间不足！请删除部分旧爆料后再尝试发布 (图片较多占用空间较大)。");
+            } else {
+                alert("保存失败: " + e.message);
+            }
+            return false;
+        }
+    }
+
+    // 加载已有数据
+    function loadPosts() {
+        const stored = localStorage.getItem(STORAGE_KEY);
+        if (stored) {
+            try {
+                const parsed = JSON.parse(stored);
+                if (Array.isArray(parsed)) {
+                    posts = parsed;
+                } else {
+                    posts = [];
+                }
+            } catch(e) { posts = []; }
+        } else {
+            posts = [];
+        }
+        // 确保每个对象都有必要字段（旧数据兼容补丁）
+        posts = posts.filter(p => p && typeof p === 'object').map(p => {
+            return {
+                id: p.id || Date.now() + Math.random(),
+                text: p.text || '',
+                image: p.image || null,
+                timestamp: p.timestamp || new Date().toISOString()
+            };
+        });
+        renderPosts();
+    }
+
+    // 删除单条
+    function deletePostById(id) {
+        const newPosts = posts.filter(post => post.id !== id);
+        if (newPosts.length === posts.length) return;
+        posts = newPosts;
+        if (saveToLocal()) {
+            renderPosts();
+        } else {
+            // 回滚？不需要，已经修改内存但保存失败，再次尝试 alert
+            alert("删除后保存失败，请刷新重试");
+            loadPosts(); // 重新加载恢复
+        }
+    }
+
+    // 清除所有爆料
+    function clearAllPosts() {
+        if (posts.length === 0) return;
+        const confirmClear = confirm("⚠️ 确认删除全部爆料吗？此操作不可恢复！");
+        if (!confirmClear) return;
+        posts = [];
+        if (saveToLocal()) {
+            renderPosts();
+            // 同时清空表单与图片状态
+            resetForm();
+        } else {
+            alert("清空失败");
+        }
+    }
+
+    // 重置发布表单 (清空文本、图片输入、压缩缓存、预览)
+    function resetForm() {
+        storyTextarea.value = '';
+        // 清空文件 input 的值
+        imageInput.value = '';
+        currentCompressedImage = null;
+        currentFile = null;
+        updatePreview(null);
+        // 如果正在压缩重置不影响按钮
+        isCompressing = false;
+        submitBtn.disabled = false;
+    }
+
+    // 发布新爆料
+    async function publishPost() {
+        // 校验: 获取文本与图片
+        const rawText = storyTextarea.value.trim();
+        const hasImage = currentCompressedImage && currentCompressedImage.startsWith('data:image');
+        
+        if (!rawText && !hasImage) {
+            alert("❌ 请至少填写一段文字或者上传一张图片，让爆料更有力量！");
+            return;
+        }
+        
+        // 防止在压缩未完成时误操作 (按钮已禁用该情况，再保险一次)
+        if (isCompressing) {
+            alert("图片还在压缩中，请稍后再次点击发布。");
+            return;
+        }
+        
+        // 构造新对象
+        const newId = Date.now();
+        const newPost = {
+            id: newId,
+            text: rawText || "",
+            image: hasImage ? currentCompressedImage : null,
+            timestamp: new Date().toISOString()
+        };
+        
+        // 添加到数组并保存
+        posts.push(newPost);
+        const saved = saveToLocal();
+        if (saved) {
+            // 刷新列表
+            renderPosts();
+            // 清空表单所有内容及图片缓存
+            resetForm();
+            // 滚动到最新爆料位置 (可选)
+            setTimeout(() => {
+                const firstCard = document.querySelector('.card');
+                if (firstCard) firstCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }, 100);
+        } else {
+            // 保存失败，从数组中移除
+            posts.pop();
+            alert("存储失败，可能是容量限制或临时错误。请清理部分旧爆料释放空间。");
+        }
+    }
+
+    // 绑定全局事件
+    function bindEvents() {
+        submitBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            publishPost();
+        });
+        clearAllBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            clearAllPosts();
+        });
+        // 可选：textarea 支持 Ctrl+Enter 提交
+        storyTextarea.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') {
+                e.preventDefault();
+                publishPost();
+            }
+        });
+    }
+
+    // 初始化页面加载数据
+    function init() {
+        loadPosts();
+        bindEvents();
+        // 清空历史残留的文件预览状态
+        resetForm();
+    }
+
+    init();
+</script>
+</body>
+</html>
